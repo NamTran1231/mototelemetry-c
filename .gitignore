@@ -1,0 +1,5 @@
+# Compiled binaries and object files
+test_nmea
+mototelemetry
+*.o
+*.out
