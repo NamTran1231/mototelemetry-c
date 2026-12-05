@@ -1,5 +1,6 @@
 #include "nmea.h"
 #include <stddef.h>
+#include <stdio.h>
 #include <string.h>
 
 int nmea_is_valid_start(const char *sentence) {
@@ -63,4 +64,11 @@ int nmea_verify_checksum(const char *sentence) {
   uint8_t result = (uint8_t)((hi << 4) | low);
 
   return (computed == result);
+}
+
+int nmea_get_field(const char *sentence, int field_index, char *out,
+                   size_t out_size) {
+  if (sentence == NULL || out == NULL) {
+    return -1;
+  }
 }
