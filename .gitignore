@@ -3,3 +3,8 @@ test_nmea
 mototelemetry
 *.o
 *.out
+
+# Local mentorship notes
+AGENTS.md
+PROGRESS.md
+
