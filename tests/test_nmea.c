@@ -76,12 +76,28 @@ static void test_parse_coord(void) {
     assert(nmea_parse_coord(NULL, 'N', &deg) == -1);
 }
 
+static void test_parse_rmc(void) {
+    GpsFix fix = {0};
+
+    assert(nmea_parse_rmc("$GPRMC,123519,A,1049.2000,N,10637.8000,E,022.4*3F", &fix) == 0);
+    assert(fabs(fix.lat - 10.82) < 1e-6);
+    assert(fabs(fix.lon - 106.63) < 1e-6);
+    assert(fabs(fix.speed_knots - 22.4) < 1e-6);
+
+    assert(nmea_parse_rmc("$GPRMC,123519,A,1049.2000,N,10637.8000,E,022.4*00", &fix) == -1);
+    assert(nmea_parse_rmc("$GPRMC,123519,V,1049.2000,N,10637.8000,E,022.4*28", &fix) == -1);
+    assert(nmea_parse_rmc("$GPGGA,123519,A,1049.2000,N,10637.8000,E,022.4*22", &fix) == -1);
+    assert(nmea_parse_rmc(NULL, &fix) == -1);
+    assert(nmea_parse_rmc("$GPRMC,123519,A,1049.2000,N,10637.8000,E,022.4*3F", NULL) == -1);
+}
+
 int main(void) {
     test_valid_start();
     test_compute_checksum();
     test_verify_checksum();
     test_get_field();
     test_parse_coord();
+    test_parse_rmc();
 
     printf("All tests PASSED!\n");
     return 0;

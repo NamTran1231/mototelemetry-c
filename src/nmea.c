@@ -126,3 +126,67 @@ int nmea_parse_coord(const char *coord_str, char hemi, double *out_deg){
   *out_deg = decimal;
   return 0;
 }
+
+int nmea_parse_rmc(const char *sentence, GpsFix *out_fix){
+  if(sentence == NULL || out_fix == NULL || !nmea_verify_checksum(sentence)){
+    return -1;
+  }
+
+  char type[16];
+  char status[8];
+  char lat_str[32], lat_hemi[4];
+  char lon_str[32], lon_hemi[4];
+  char speed_str[32];
+  
+  if(nmea_get_field(sentence, 0, type,  sizeof(type)) != 0 || strcmp(type, "$GPRMC") != 0){
+    return -1;
+  }
+
+  if(nmea_get_field(sentence, 2, status,  sizeof(status)) != 0 || strcmp(status, "A") != 0){
+    return -1;
+  }
+
+  if(nmea_get_field(sentence, 3, lat_str,  sizeof(lat_str)) != 0){
+    return -1;
+  }
+
+  if(nmea_get_field(sentence, 4, lat_hemi,  sizeof(lat_hemi)) != 0){
+    return -1;
+  }
+
+  if(nmea_get_field(sentence, 5, lon_str,  sizeof(lon_str)) != 0){
+    return -1;
+  }
+
+  if(nmea_get_field(sentence, 6, lon_hemi,  sizeof(lon_hemi)) != 0){
+    return -1;
+  }
+
+  if(nmea_get_field(sentence, 7, speed_str,  sizeof(speed_str)) != 0){
+    return -1;
+  }
+
+  if (lat_hemi[1] != '\0' || (lat_hemi[0] != 'N' && lat_hemi[0] != 'S')) return -1;
+  if (lon_hemi[1] != '\0' || (lon_hemi[0] != 'E' && lon_hemi[0] != 'W')) return -1;
+
+  double lat = 0.0, lon = 0.0;
+
+  if (nmea_parse_coord(lat_str, lat_hemi[0], &lat) != 0) return -1;
+  if (nmea_parse_coord(lon_str, lon_hemi[0], &lon) != 0) return -1;
+  
+  double speed = 0.0;
+  if (speed_str[0] != '\0') {
+    char *endptr = NULL;
+    speed = strtod(speed_str, &endptr);
+    if (endptr == speed_str || *endptr != '\0' || !isfinite(speed) || speed < 0.0) {
+      return -1;
+    }
+  }
+  
+  out_fix->lat = lat;
+  out_fix->lon = lon;
+  out_fix->speed_knots = speed;
+
+  return 0;
+}
+

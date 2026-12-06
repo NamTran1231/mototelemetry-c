@@ -11,4 +11,12 @@ int nmea_get_field(const char *sentence, int field_index, char *out,
                    size_t out_size);
 int nmea_parse_coord(const char *coord_str, char hemi, double *out_deg);
 
+typedef struct{
+  double lat;
+  double lon;
+  double speed_knots;
+}GpsFix;
+
+int nmea_parse_rmc(const char *sentence, GpsFix *out_fix);
+
 #endif
